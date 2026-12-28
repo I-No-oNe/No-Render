@@ -1,15 +1,18 @@
 name: build
 on: [pull_request, push]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: validate gradle wrapper
-        uses: gradle/actions/wrapper-validation@v4
+        uses: gradle/actions/wrapper-validation@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
 
       - name: read properties
         id: props
@@ -18,7 +21,7 @@ jobs:
           echo "mc_version=$(grep 'minecraft_version' gradle.properties | cut -d'=' -f2)" >> $GITHUB_OUTPUT
 
       - name: setup jdk
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           java-version: ${{ steps.props.outputs.java_version }}
           distribution: 'microsoft'
@@ -33,14 +36,14 @@ jobs:
         run: rm -f ./build/libs/*-sources.jar || true
 
       - name: capture build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: Artifacts-${{ steps.props.outputs.mc_version }}
           path: build/libs/
 
       - name: create automatic release
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: "latest"
           name: "Latest Build (${{ steps.props.outputs.mc_version }})"
